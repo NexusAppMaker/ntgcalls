@@ -524,7 +524,7 @@ namespace ntgcalls::media {
         const std::weak_ptr weak(shared_from_this());
 
         auto* const reader = readers_[device].get();
-        readers_[device]->on_data([weak, id, stream_type, is_shared](const bytes::unique_binary& data, wrtc::models::FrameData frame_data) {
+        readers_[device]->on_data([weak, id, stream_type, is_shared, reader](const bytes::unique_binary& data, wrtc::models::FrameData frame_data) {
             const auto strong = weak.lock();
             if (!strong) {
                 return;
@@ -541,7 +541,7 @@ namespace ntgcalls::media {
                         strong->cancel_sync_readers_.erase(id.second);
                         return;
                     }
-                    if (const auto threaded_reader = dynamic_cast<wrtc::utils::SyncHelper*>(strong->readers_[id.second].get())) {
+                    if (const auto threaded_reader = dynamic_cast<wrtc::utils::SyncHelper*>(reader)) {
                         threaded_reader->synchronize_time();
                     }
                 }
@@ -549,7 +549,8 @@ namespace ntgcalls::media {
             std::vector<wrtc::models::Frame> frames_to_emit;
             {
                 const std::lock_guard lock(strong->mutex_);
-                if (strong->streams_.contains(id)) {
+                const auto current_reader = strong->readers_.find(id.second);
+                if (current_reader != strong->readers_.end() && current_reader->second.get() == reader && strong->streams_.contains(id)) {
                     const auto frame_size = strong->streams_[id]->frame_size();
                     if (const auto stream = dynamic_cast<BaseStreamer*>(strong->streams_[id].get())) {
                         frame_data.absolute_capture_timestamp_ms = webrtc::TimeMillis();
