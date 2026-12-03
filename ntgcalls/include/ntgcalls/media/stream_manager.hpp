@@ -71,7 +71,7 @@ namespace ntgcalls::media {
 
         Status status(Mode mode);
 
-        void on_stream_end(const std::function<void(Type, Device)>& callback);
+        void on_stream_end(const std::function<void(Type, Device, const std::string&)>& callback);
 
         void on_upgrade(const std::function<void(MediaState)>& callback);
 
@@ -104,7 +104,7 @@ namespace ntgcalls::media {
         std::condition_variable sync_cv_;
         std::set<Device> sync_readers_, cancel_sync_readers_;
         std::mutex mutex_;
-        wrtc::utils::synchronized_callback<void(Type, Device)> on_eof_;
+        wrtc::utils::synchronized_callback<void(Type, Device, std::string)> on_eof_;
         wrtc::utils::synchronized_callback<void(MediaState)> on_change_status_;
         std::mutex state_mutex_;
         std::optional<MediaState> last_state_;
@@ -136,7 +136,8 @@ namespace ntgcalls::media {
         void setup_capture_callbacks(
             const StreamId& id,
             Type stream_type,
-            bool is_shared
+            bool is_shared,
+            const std::string& playback_id
         );
 
         template<typename DescriptionType>
