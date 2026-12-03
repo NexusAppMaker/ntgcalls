@@ -178,7 +178,7 @@ namespace ntgcalls::media {
         return writers_.empty() ? Idling : Active;
     }
 
-    void StreamManager::on_stream_end(const std::function<void(Type, Device)>& callback) {
+    void StreamManager::on_stream_end(const std::function<void(Type, Device, const std::string&)>& callback) {
         on_eof_ = callback;
     }
 
@@ -511,7 +511,7 @@ namespace ntgcalls::media {
 
         readers_[device] = MediaSourceFactory::from_input(desc, streams_[id].get());
 
-        setup_capture_callbacks(id, stream_type, is_shared);
+        setup_capture_callbacks(id, stream_type, is_shared, desc.playback_id);
 
         if (initialized_) {
             readers_[device]->open();
@@ -519,10 +519,11 @@ namespace ntgcalls::media {
         }
     }
 
-    void StreamManager::setup_capture_callbacks(const StreamId& id, Type stream_type, bool is_shared) {
+    void StreamManager::setup_capture_callbacks(const StreamId& id, Type stream_type, bool is_shared, const std::string& playback_id) {
         const auto& device = id.second;
         const std::weak_ptr weak(shared_from_this());
 
+        auto* const reader = readers_[device].get();
         readers_[device]->on_data([weak, id, stream_type, is_shared](const bytes::unique_binary& data, wrtc::models::FrameData frame_data) {
             const auto strong = weak.lock();
             if (!strong) {
@@ -564,22 +565,26 @@ namespace ntgcalls::media {
             }
         });
 
-        readers_[device]->on_eof([weak, device] {
+        readers_[device]->on_eof([weak, device, playback_id, reader] {
             const auto strong = weak.lock();
             if (!strong) {
                 return;
             }
-            strong->worker_thread_.PostTask([weak, device] {
+            strong->worker_thread_.PostTask([weak, device, playback_id, reader] {
                 const auto strong_thread = weak.lock();
                 if (!strong_thread) {
                     return;
                 }
                 {
                     const std::lock_guard lock(strong_thread->mutex_);
+                    const auto current = strong_thread->readers_.find(device);
+                    if (current == strong_thread->readers_.end() || current->second.get() != reader) {
+                        return;
+                    }
                     strong_thread->remove_reader(device);
                 }
                 strong_thread->destroy_removed_readers();
-                (void) strong_thread->on_eof_(get_stream_type(device), device);
+                (void) strong_thread->on_eof_(get_stream_type(device), device, playback_id);
             });
         });
     }
