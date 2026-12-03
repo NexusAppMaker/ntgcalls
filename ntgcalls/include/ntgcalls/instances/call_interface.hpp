@@ -58,7 +58,7 @@ namespace ntgcalls::instances {
 
         virtual void set_stream_sources(media::StreamManager::Mode mode, const media::MediaDescription& config) const;
 
-        void on_stream_end(const std::function<void(media::StreamManager::Type, media::StreamManager::Device)>& callback) const;
+        void on_stream_end(const std::function<void(media::StreamManager::Type, media::StreamManager::Device, const std::string&)>& callback) const;
 
         void on_connection_change(const std::function<void(ConnectionInfo)>& callback);
 
