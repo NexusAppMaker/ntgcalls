@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <thread>
 #include <ntgcalls/io/threaded_reader.hpp>
+#include <ntgcalls/exceptions.hpp>
 
 namespace ntgcalls::io {
     ThreadedReader::ThreadedReader(media::BaseSink* sink, const size_t thread_count): BaseReader(sink), SyncHelper(sink->frame_time()) {
@@ -28,18 +29,16 @@ namespace ntgcalls::io {
         if (running_) return;
         const auto buffer_count = buffer_threads_.capacity();
         running_ = true;
+        reached_eof_ = false;
         synchronized_ = false;
         active_buffer_ = 0;
         next_read_ = 0;
         const auto frame_time = sink_->frame_time();
+        active_buffer_count_ = buffer_count;
         for (size_t i = 0; i < buffer_count; ++i) {
             buffer_threads_.push_back(
                 webrtc::PlatformThread::SpawnJoinable(
                     [this, i, buffer_count, frame_size = sink_->frame_size(), max_buffer_size = std::max<int64_t>(1, std::chrono::seconds(1) / frame_time / 10), read_callback] {
-                        {
-                            const std::lock_guard lock(mtx_);
-                            active_buffer_count_++;
-                        }
                         std::vector<bytes::unique_binary> frames;
                         frames.reserve(max_buffer_size);
                         while (running_) {
@@ -64,6 +63,12 @@ namespace ntgcalls::io {
                                     std::memcpy(chunk.get(), data.get() + offset, frame_size);
                                     frames.push_back(std::move(chunk));
                                 }
+                            } catch (const EOFError&) {
+                                reached_eof_ = true;
+                                const std::lock_guard lock(mtx_);
+                                running_ = false;
+                                cv_.notify_all();
+                                break;
                             } catch (...) {
                                 const std::lock_guard lock(mtx_);
                                 running_ = false;
@@ -94,7 +99,7 @@ namespace ntgcalls::io {
                         }
                         const std::lock_guard lock(mtx_);
                         active_buffer_count_--;
-                        if (active_buffer_count_ == 0) {
+                        if (active_buffer_count_ == 0 && reached_eof_) {
                             (void) eof_callback_();
                         }
                     },
