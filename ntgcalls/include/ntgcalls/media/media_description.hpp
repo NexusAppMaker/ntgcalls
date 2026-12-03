@@ -43,7 +43,8 @@ namespace ntgcalls::media {
         return lhs.sample_rate == rhs.sample_rate &&
                lhs.channel_count == rhs.channel_count &&
                lhs.input == rhs.input &&
-               lhs.media_source == rhs.media_source;
+               lhs.media_source == rhs.media_source &&
+               lhs.playback_id == rhs.playback_id;
     }
 
     class VideoDescription final: public BaseMediaDescription {
