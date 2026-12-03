@@ -25,7 +25,19 @@ namespace ntgcalls::io {
 
     void FileReader::open() {
         run([this](const int64_t size) {
-            if (!source_ || source_.eof() || source_.fail() || !source_.is_open()) {
+            if (!source_.is_open() || !source_) {
+                RTC_LOG(LS_ERROR) << "File reader is not open or unavailable";
+                throw FileError("File reader is not open or unavailable");
+            }
+            if (source_.bad() || source_.fail()) {
+                RTC_LOG(LS_ERROR) << "File reader is in an invalid state";
+                throw FileError("File reader is in an invalid state");
+            }
+            if (source_.bad()) {
+                RTC_LOG(LS_ERROR) << "Error while reading the file";
+                throw FileError("Error while reading the file");
+            }
+            if (source_.eof()) {
                 RTC_LOG(LS_WARNING) << "Reached end of the file";
                 throw EOFError("Reached end of the file");
             }
