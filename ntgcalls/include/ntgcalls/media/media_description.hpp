@@ -23,8 +23,9 @@ namespace ntgcalls::media {
         std::string input;
         MediaSource media_source;
         bool keep_open;
+        std::string playback_id;
 
-        BaseMediaDescription(std::string input, const MediaSource media_source, const bool keep_open): input(std::move(input)), media_source(media_source), keep_open(keep_open) {}
+        BaseMediaDescription(std::string input, const MediaSource media_source, const bool keep_open, const std::string& playback_id = {}): input(std::move(input)), media_source(media_source), keep_open(keep_open), playback_id(playback_id) {}
 
         virtual ~BaseMediaDescription() = default;
     };
@@ -34,8 +35,8 @@ namespace ntgcalls::media {
         uint32_t sample_rate;
         uint8_t channel_count;
 
-        AudioDescription(const MediaSource media_source, const uint32_t sample_rate, const uint8_t channel_count, const std::string& input, const bool keep_open):
-        BaseMediaDescription(input, media_source, keep_open), sample_rate(sample_rate), channel_count(channel_count) {}
+        AudioDescription(const MediaSource media_source, const uint32_t sample_rate, const uint8_t channel_count, const std::string& input, const bool keep_open, const std::string& playback_id = {}):
+        BaseMediaDescription(input, media_source, keep_open, playback_id), sample_rate(sample_rate), channel_count(channel_count) {}
     };
 
     inline bool operator==(const AudioDescription& lhs, const AudioDescription& rhs) {
@@ -50,8 +51,8 @@ namespace ntgcalls::media {
         int16_t width, height;
         uint8_t fps;
 
-        VideoDescription(const MediaSource media_source, const int16_t width, const int16_t height, const uint8_t fps, const std::string& input, const bool keep_open):
-        BaseMediaDescription(input, media_source, keep_open), width(width), height(height), fps(fps) {}
+        VideoDescription(const MediaSource media_source, const int16_t width, const int16_t height, const uint8_t fps, const std::string& input, const bool keep_open, const std::string& playback_id = {}):
+        BaseMediaDescription(input, media_source, keep_open, playback_id), width(width), height(height), fps(fps) {}
     };
 
     inline bool operator==(const VideoDescription& lhs, const VideoDescription& rhs) {
