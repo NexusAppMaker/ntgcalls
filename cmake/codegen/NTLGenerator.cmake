@@ -154,9 +154,9 @@ function(_gentl_scan_cbargs cpp)
     # Map callback invocations by their field names as well. This supports
     # public callback APIs whose registration name differs from the internal
     # event source (for example on_stream_end_with_id).
-    string(REGEX MATCHALL "[A-Za-z_][A-Za-z0-9_]*_callback_[ \\t]*\\([^;]*\\)" callback_calls "${flat}")
+    string(REGEX MATCHALL "[A-Za-z_][A-Za-z0-9_]*_callback_ *\\([^;]*\\)" callback_calls "${flat}")
     foreach(tok ${callback_calls})
-        if(tok MATCHES "^([A-Za-z_][A-Za-z0-9_]*)_callback_[ \\t]*\\((.*)\\)$")
+        if(tok MATCHES "^([A-Za-z_][A-Za-z0-9_]*)_callback_ *\\((.*)\\)$")
             set(callback_name "${CMAKE_MATCH_1}")
             set(argstr "${CMAKE_MATCH_2}")
             string(REGEX REPLACE "\\\\).*$" "" argstr "${argstr}")
