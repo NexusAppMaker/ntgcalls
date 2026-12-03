@@ -150,6 +150,26 @@ function(_gentl_scan_cbargs cpp)
             set(pending "")
         endif()
     endforeach()
+
+    # Map callback invocations by their field names as well. This supports
+    # public callback APIs whose registration name differs from the internal
+    # event source (for example on_stream_end_with_id).
+    string(REGEX MATCHALL "[A-Za-z_][A-Za-z0-9_]*_callback_[ \\t]*\\([^;]*\\)" callback_calls "${flat}")
+    foreach(tok ${callback_calls})
+        if(tok MATCHES "^([A-Za-z_][A-Za-z0-9_]*)_callback_[ \\t]*\\((.*)\\)$")
+            set(callback_name "${CMAKE_MATCH_1}")
+            set(argstr "${CMAKE_MATCH_2}")
+            string(REGEX REPLACE "\\\\).*$" "" argstr "${argstr}")
+            set(names "")
+            string(REPLACE "," ";" al "${argstr}")
+            foreach(a ${al})
+                if(a MATCHES "([A-Za-z_][A-Za-z0-9_]*)[^A-Za-z0-9_]*$")
+                    list(APPEND names "${CMAKE_MATCH_1}")
+                endif()
+            endforeach()
+            set_property(GLOBAL PROPERTY CBARGS_${callback_name} "${names}")
+        endif()
+    endforeach()
 endfunction()
 
 function(_nsify base out)

@@ -28,8 +28,8 @@ namespace ntgcalls {
         {
             const std::lock_guard lock(mutex_);
             RTC_LOG(LS_VERBOSE) << "Destroying NTgCalls";
-            on_eof_callback_ = nullptr;
-            on_eof_with_id_callback_ = nullptr;
+            on_stream_end_callback_ = nullptr;
+            on_stream_end_with_id_callback_ = nullptr;
             media_state_callback_ = nullptr;
             connection_change_callback_ = nullptr;
             emit_callback_ = nullptr;
@@ -60,8 +60,8 @@ namespace ntgcalls {
     void NTgCalls::setup_listeners(const int64_t chat_id) {
         connections_[chat_id]->on_stream_end([this, chat_id](const media::StreamManager::Type& type, const media::StreamManager::Device& device, const std::string& playback_id) {
             WORKER("onStreamEnd", update_thread_, this, chat_id, type, device, playback_id)
-            (void) on_eof_callback_(chat_id, type, device);
-            (void) on_eof_with_id_callback_(chat_id, type, device, playback_id);
+            (void) on_stream_end_callback_(chat_id, type, device);
+            (void) on_stream_end_with_id_callback_(chat_id, type, device, playback_id);
             END_WORKER
         });
         if (connections_[chat_id]->type() & (instances::CallInterface::Type::Group | instances::CallInterface::Type::Conference)) {
@@ -253,12 +253,12 @@ namespace ntgcalls {
 
     void NTgCalls::on_stream_end(const std::function<void(int64_t, media::StreamManager::Type, media::StreamManager::Device)>& callback) {
         const std::lock_guard lock(mutex_);
-        on_eof_callback_ = callback;
+        on_stream_end_callback_ = callback;
     }
 
     void NTgCalls::on_stream_end_with_id(const std::function<void(int64_t, media::StreamManager::Type, media::StreamManager::Device, const std::string&)>& callback) {
         const std::lock_guard lock(mutex_);
-        on_eof_with_id_callback_ = callback;
+        on_stream_end_with_id_callback_ = callback;
     }
 
     void NTgCalls::on_upgrade(const std::function<void(int64_t, media::MediaState)>& callback) {
