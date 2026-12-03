@@ -50,7 +50,8 @@ namespace ntgcalls {
         wrtc::utils::synchronized_callback<void(int64_t, wrtc::models::ParticipantsRequest)> request_participants_callback_;
         wrtc::utils::synchronized_callback<void(int64_t, bytes::binary)> outbound_block_callback_;
         wrtc::utils::synchronized_callback<void(int64_t, e2e::SubchainRequest)> subchain_request_callback_;
-        wrtc::utils::synchronized_callback<void(int64_t, media::StreamManager::Type, media::StreamManager::Device, std::string)> on_eof_callback_;
+        wrtc::utils::synchronized_callback<void(int64_t, media::StreamManager::Type, media::StreamManager::Device)> on_eof_callback_;
+        wrtc::utils::synchronized_callback<void(int64_t, media::StreamManager::Type, media::StreamManager::Device, std::string)> on_eof_with_id_callback_;
         wrtc::utils::synchronized_callback<void(int64_t, media::MediaState)> media_state_callback_;
         wrtc::utils::synchronized_callback<void(int64_t, std::string)> update_emojis_callback_;
         wrtc::utils::synchronized_callback<void(int64_t, ConnectionInfo)> connection_change_callback_;
@@ -145,7 +146,8 @@ namespace ntgcalls {
 
         void on_upgrade(const std::function<void(int64_t, media::MediaState)>& callback);
 
-        void on_stream_end(const std::function<void(int64_t, media::StreamManager::Type, media::StreamManager::Device, const std::string&)>& callback);
+        void on_stream_end(const std::function<void(int64_t, media::StreamManager::Type, media::StreamManager::Device)>& callback);
+        void on_stream_end_with_id(const std::function<void(int64_t, media::StreamManager::Type, media::StreamManager::Device, const std::string&)>& callback);
 
         void on_connection_change(const std::function<void(int64_t, ConnectionInfo)>& callback);
 
