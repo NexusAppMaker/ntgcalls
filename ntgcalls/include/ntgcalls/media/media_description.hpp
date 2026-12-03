@@ -62,7 +62,8 @@ namespace ntgcalls::media {
                lhs.height == rhs.height &&
                lhs.fps == rhs.fps &&
                lhs.input == rhs.input &&
-               lhs.media_source == rhs.media_source;
+               lhs.media_source == rhs.media_source &&
+               lhs.playback_id == rhs.playback_id;
     }
 
     class MediaDescription {
