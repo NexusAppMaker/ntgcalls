@@ -98,9 +98,13 @@ namespace ntgcalls::io {
             auto file_data = bytes::make_unique_binary(size);
             boost::system::error_code ec;
             asio::read(std_out_, asio::buffer(file_data.get(), size), ec);
-            if (ec) {
-                RTC_LOG(LS_WARNING) << "Reached end of the file";
+            if (ec == asio::error::eof) {
+                RTC_LOG(LS_WARNING) << "Reached end of the stream";
                 throw EOFError("Reached end of the stream");
+            }
+            if (ec) {
+                RTC_LOG(LS_ERROR) << "Shell stream read failed: " << ec.message();
+                throw ShellError(ec.message());
             }
             return std::move(file_data);
         });
