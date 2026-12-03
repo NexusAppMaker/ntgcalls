@@ -47,7 +47,7 @@ namespace ntgcalls::instances {
         }
     }
 
-    void CallInterface::on_stream_end(const std::function<void(media::StreamManager::Type, media::StreamManager::Device)>& callback) const {
+    void CallInterface::on_stream_end(const std::function<void(media::StreamManager::Type, media::StreamManager::Device, const std::string&)>& callback) const {
         stream_manager_->on_stream_end(callback);
     }
 
