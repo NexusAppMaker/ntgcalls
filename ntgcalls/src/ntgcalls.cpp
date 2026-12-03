@@ -57,9 +57,9 @@ namespace ntgcalls {
     }
 
     void NTgCalls::setup_listeners(const int64_t chat_id) {
-        connections_[chat_id]->on_stream_end([this, chat_id](const media::StreamManager::Type& type, const media::StreamManager::Device& device) {
-            WORKER("onStreamEnd", update_thread_, this, chat_id, type, device)
-            (void) on_eof_callback_(chat_id, type, device);
+        connections_[chat_id]->on_stream_end([this, chat_id](const media::StreamManager::Type& type, const media::StreamManager::Device& device, const std::string& playback_id) {
+            WORKER("onStreamEnd", update_thread_, this, chat_id, type, device, playback_id)
+            (void) on_eof_callback_(chat_id, type, device, playback_id);
             END_WORKER
         });
         if (connections_[chat_id]->type() & (instances::CallInterface::Type::Group | instances::CallInterface::Type::Conference)) {
@@ -249,7 +249,7 @@ namespace ntgcalls {
         return safe_call<instances::E2EInterface>(safe_connection(chat_id))->get_fingerprint_emojis();
     }
 
-    void NTgCalls::on_stream_end(const std::function<void(int64_t, media::StreamManager::Type, media::StreamManager::Device)>& callback) {
+    void NTgCalls::on_stream_end(const std::function<void(int64_t, media::StreamManager::Type, media::StreamManager::Device, const std::string&)>& callback) {
         const std::lock_guard lock(mutex_);
         on_eof_callback_ = callback;
     }
