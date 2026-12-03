@@ -188,8 +188,30 @@ def execute_cfg(target, subst, archs=('auto',), section='build', keys=None):
                     subprocess.run(args, cwd=workdir, check=True, env=env)
 
 
+def ensure_pybind11_submodule() -> None:
+    pybind11_cmake = Path(base_path, 'deps', 'pybind11', 'CMakeLists.txt')
+    if pybind11_cmake.is_file():
+        return
+
+    git_dir = Path(base_path, '.git')
+    if not git_dir.exists():
+        raise RuntimeError(
+            'The NTgCalls pybind11 submodule is missing. '
+            'Install from the Git branch with submodules available.'
+        )
+
+    subprocess.run(
+        ['git', 'submodule', 'update', '--init', '--', 'deps/pybind11'],
+        cwd=base_path,
+        check=True,
+    )
+    if not pybind11_cmake.is_file():
+        raise RuntimeError('Failed to initialise the NTgCalls pybind11 submodule.')
+
+
 class CMakeBuild(build_ext):
     def build_extension(self, ext: CMakeExtension) -> None:
+        ensure_pybind11_submodule()
         extdir = (
             Path.cwd() / self.get_ext_fullpath(ext.name)
         ).parent.resolve()
